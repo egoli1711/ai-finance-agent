@@ -6,7 +6,16 @@
 
 ---
 
-## 1. Canlı Supabase Free Tier Durumu
+## 1. Canlı Dağıtım (Vercel Hobby \$0 + Supabase Free Tier \$0)
+
+- **Web Uygulaması (Canlı):** https://ai-finance-web-eight.vercel.app (`fra1`, Next.js `16.5.3` Fluid Compute)
+  - `/api/health`: ✅ `200 OK` · `/`, `/giris`, `/kayit`: ✅ `200 OK` · `/dashboard` (oturumsuz): ✅ `307`
+- **FastAPI Backend (Canlı):** https://ai-finance-backend-eight.vercel.app (`fra1`, Python `3.12` ASGI Fluid Compute)
+  - `/api/v1/health`: ✅ `200 OK` (`environment: "production"`)
+- **Demo Hesap (Sentetik Eğitim Verisi):** `demo@aifinans.edu.tr` / `DemoFinans2026!` (Aralık 2026: 7 işlem, 3 bütçe, 1 hedef, 1 onay)
+- **Git Branch / Son Commit'ler:** `main` (`b870dea` MVP + performans iyileştirmeleri, `3bfdfdc` `.vercelignore`)
+
+## 1.1 Canlı Supabase Free Tier Durumu
 
 - **Proje Adı / Ref:** `ai-finance-agent` (`inyyhnhmefkkkexeslvg`)
 - **Bölge:** `eu-central-1` (Frankfurt — Türkiye'ye en yakın)
@@ -27,7 +36,7 @@
 | Backend `uv run ruff check .` | ✅ Exit `0` (`All checks passed!`) |
 | Backend `uv run ruff format --check .` | ✅ Exit `0` (`77 files already formatted`) |
 | Backend `uv run mypy app tests` | ✅ Exit `0` (`Success: no issues found in 76 source files`) |
-| Backend `uv run pytest -v` | ✅ Exit `0` (**148 passed in 9.75s**: Finance Engine 37, LLM Adapter 15, 60 Türkçe Eval + 4 Agent testi = 64, API Integration 15, Auth 13, Health 4) |
+| Backend `uv run pytest -v` | ✅ Exit `0` (**148 passed in 7.12s**: `Settings(_env_file=None)` ile yerel `.env` izolasyonu düzeltildi) |
 | Frontend `pnpm.cmd --filter @ai-finance/web lint` | ✅ Exit `0` |
 | Frontend `pnpm.cmd --filter @ai-finance/web typecheck` | ✅ Exit `0` |
 | Frontend `pnpm.cmd --filter @ai-finance/web test` | ✅ Exit `0` (**29 passed**: `dashboard-routes` 15, `auth` 11, `smoke` 3) |
