@@ -1,0 +1,39 @@
+# Environment variables & secrets (NEVER commit real secrets)
+.env
+.env.*
+.env.local
+.env.*.local
+.env.production
+.env.development
+.env.preview
+!.env.example
+
+# Node.js / Next.js / Frontend
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# Python / FastAPI / uv
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Testing & Coverage
+coverage/
+playwright-report/
+test-results/
+
+# Deployment / Tooling
+.vercel/
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,152 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+    branches: ["main", "master"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend (Lint, Typecheck, Test, Build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: "12.31.0"
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm --filter @ai-finance/web lint
+
+      - name: Typecheck
+        run: pnpm --filter @ai-finance/web typecheck
+
+      - name: Unit tests
+        run: pnpm --filter @ai-finance/web test
+
+      - name: Production build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co"
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_ci_placeholder_not_a_real_key"
+          NEXT_PUBLIC_APP_URL: "http://localhost:3000"
+        run: pnpm --filter @ai-finance/web build
+
+  backend:
+    name: Backend (Ruff, Mypy, Pytest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: services/ai-backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+
+      - name: Install Python 3.12
+        run: uv python install 3.12
+
+      - name: Install dependencies (frozen)
+        run: uv sync --frozen
+
+      - name: Ruff lint
+        run: uv run ruff check .
+
+      - name: Ruff format check
+        run: uv run ruff format --check .
+
+      - name: Mypy strict typecheck
+        run: uv run mypy app tests
+
+      - name: Pytest suite
+        env:
+          APP_ENV: "test"
+          DEFAULT_LLM_PROVIDER: "mock"
+        run: uv run pytest -v
+
+  security-scan:
+    name: Security & Policy Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Run lightweight security and hygiene checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          FAILED=0
+
+          echo "1) Checking for tracked non-example .env files..."
+          TRACKED_ENV=$(git ls-files | grep -E '(^|/)\.env($|\.)' | grep -vE '(^|/)\.env\.example$' || true)
+          if [ -n "$TRACKED_ENV" ]; then
+            echo "::error::Tracked secret .env file(s) detected:"
+            echo "$TRACKED_ENV"
+            FAILED=1
+          fi
+
+          echo "2) Checking for NEXT_PUBLIC_ secret or LLM API key names..."
+          PUBLIC_SECRETS=$(git grep -nE 'NEXT_PUBLIC_[A-Z0-9_]*(SECRET|SERVICE_ROLE|OPENAI|GOOGLE|ANTHROPIC|API_KEY|DATABASE|PASSWORD|PRIVATE_KEY)' -- ':!*.md' ':!docs/**' ':!.github/workflows/ci.yml' || true)
+          if [ -n "$PUBLIC_SECRETS" ]; then
+            echo "::error::Forbidden NEXT_PUBLIC_ secret variable name(s) detected:"
+            echo "$PUBLIC_SECRETS"
+            FAILED=1
+          fi
+
+          echo "3) Checking for legacy runtime = 'edge' declarations..."
+          EDGE_RUNTIME=$(git grep -nE "runtime['\"]?[[:space:]]*[=:][[:space:]]*['\"]edge['\"]" -- ':!*.md' ':!docs/**' ':!.github/workflows/ci.yml' || true)
+          if [ -n "$EDGE_RUNTIME" ]; then
+            echo "::error::Legacy Edge runtime usage detected (must use Node.js Fluid Compute):"
+            echo "$EDGE_RUNTIME"
+            FAILED=1
+          fi
+
+          echo "4) Checking for forbidden streamlit dependency/imports..."
+          STREAMLIT_HITS=$(git grep -inE '\bstreamlit\b' -- ':!*.md' ':!docs/**' ':!.github/workflows/ci.yml' || true)
+          if [ -n "$STREAMLIT_HITS" ]; then
+            echo "::error::Forbidden streamlit reference detected:"
+            echo "$STREAMLIT_HITS"
+            FAILED=1
+          fi
+
+          echo "5) Checking for getSession( calls in protected server/supabase code..."
+          GET_SESSION_HITS=$(git grep -nE 'getSession\(' -- 'apps/web/lib/supabase/' 'apps/web/app/(dashboard)/' 'apps/web/app/api/' \
+            | grep -vE '^[^:]+:[0-9]+:[[:space:]]*(//|/\*|\*)' || true)
+          if [ -n "$GET_SESSION_HITS" ]; then
+            echo "::error::Insecure getSession( call detected; use getClaims() in proxy.ts or getUser() on server:"
+            echo "$GET_SESSION_HITS"
+            FAILED=1
+          fi
+
+          if [ "$FAILED" -ne 0 ]; then
+            echo "Security & policy scan FAILED."
+            exit 1
+          fi
+
+          echo "All security & policy checks passed."

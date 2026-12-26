@@ -1,0 +1,9 @@
+node_modules
+.next
+dist
+out
+.venv
+pnpm-lock.yaml
+uv.lock
+AI_Finance_Agent_Antigravity_Proje_Plani.md
+PROJECT_PLAN.md

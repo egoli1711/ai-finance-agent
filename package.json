@@ -1,0 +1,20 @@
+{
+  "name": "ai-finance-agent",
+  "private": true,
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @ai-finance/web dev",
+    "build": "pnpm --filter @ai-finance/web build",
+    "lint": "pnpm --filter @ai-finance/web lint",
+    "typecheck": "pnpm --filter @ai-finance/web typecheck",
+    "test": "pnpm --filter @ai-finance/web test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "backend:dev": "uv --directory services/ai-backend run uvicorn app.main:app --reload --port 8000",
+    "backend:test": "uv --directory services/ai-backend run pytest",
+    "backend:lint": "uv --directory services/ai-backend run ruff check .",
+    "backend:typecheck": "uv --directory services/ai-backend run mypy app"
+  }
+}
