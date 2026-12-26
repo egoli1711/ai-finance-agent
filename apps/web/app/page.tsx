@@ -2,10 +2,10 @@ import Link from "next/link";
 import {
   AlertTriangle,
   ArrowUpRight,
-  CheckCircle2,
-  Clock3,
+  Bot,
   Cpu,
   Database,
+  FileText,
   Layers,
   Lock,
   LogIn,
@@ -31,8 +31,8 @@ const ARCHITECTURE_TIERS = [
     title: "Supabase Free Tier",
     badge: "0 TL / Ay",
     description:
-      "PostgreSQL veritabanı, satır düzeyi güvenlik (RLS) ve çerez tabanlı @supabase/ssr oturum yönetimi Faz 2'de devreye alınacaktır.",
-    detail: "PostgreSQL · RLS İzolasyonu · Auth SSR",
+      "14 tabloluk PostgreSQL veritabanı, satır düzeyi güvenlik (RLS) ve çerez tabanlı @supabase/ssr oturum yönetimi canlı olarak çalışmaktadır.",
+    detail: "14 Tablo · RLS İzolasyonu · Auth SSR",
     icon: Database,
   },
   {
@@ -47,52 +47,52 @@ const ARCHITECTURE_TIERS = [
 
 const READINESS_ITEMS = [
   {
-    title: "Ön Yüz İskeleti",
-    status: "Hazır",
+    title: "Ön Yüz & 6 Ekranlı Kontrol Paneli",
+    status: "Aktif",
     ready: true,
     description:
-      "Next.js App Router, React, TypeScript (strict + noUncheckedIndexedAccess), Tailwind CSS v4 ve erişilebilir shadcn/ui temel bileşenleri kuruldu.",
+      "Next.js App Router, React, TypeScript (strict), Tailwind CSS v4, shadcn/ui ve Recharts ile Genel Bakış, AI Asistan, İşlemler, Bütçe, Raporlar ve Ayarlar ekranları canlı çalışır.",
     icon: Layers,
   },
   {
-    title: "Sağlık Kontrolü Uç Noktası",
-    status: "Hazır",
+    title: "Kimlik Doğrulama & RLS Veritabanı",
+    status: "Aktif",
     ready: true,
     description:
-      "GET /api/health uç noktası varsayılan Node.js çalışma zamanında tipli HealthResponse döner ve Cache-Control: no-store başlığı uygular.",
-    icon: CheckCircle2,
-  },
-  {
-    title: "Ortak Sözleşmeler & Biçimlendirme",
-    status: "Hazır",
-    ready: true,
-    description:
-      "@ai-finance/shared-contracts tipleri bağlandı; tamsayı minor-unit değerler (kuruş/sent) tr-TR biçiminde kayıpsız gösterilir.",
-    icon: Wallet,
-  },
-  {
-    title: "İstemci Güvenlik Sınırları",
-    status: "Aktif Koruma",
-    ready: true,
-    description:
-      "LLM API anahtarları ve gizli sunucu anahtarları ön yüze taşınmaz; tarayıcı doğrudan LLM sağlayıcılarını asla çağırmaz.",
-    icon: Lock,
-  },
-  {
-    title: "Kimlik Doğrulama & Veritabanı Şeması",
-    status: "Planlandı (Faz 2)",
-    ready: false,
-    description:
-      "@supabase/ssr sunucu/tarayıcı ayrımı, migration dosyaları ve tüm kullanıcı tablolarında RLS izolasyonu bir sonraki fazda eklenecektir.",
+      "@supabase/ssr oturum yönetimi, proxy.ts rota koruması, 14 tabloluk PostgreSQL şeması ve tüm kullanıcı tablolarında doğrulanmış RLS izolasyonu aktiftir.",
     icon: ShieldCheck,
   },
   {
-    title: "Çok Ajanlı Finans Akışı & Finance Engine",
-    status: "Planlandı (Faz 3+)",
-    ready: false,
+    title: "Deterministik Finance Engine",
+    status: "Aktif",
+    ready: true,
     description:
-      "Deterministik Decimal hesaplamalar ve LangGraph tabanlı 7 çalışma zamanı ajanı yalnızca Python FastAPI arka ucunda çalışacaktır.",
-    icon: Clock3,
+      "Tüm gelir, gider, borç, net nakit akışı ve tasarruf oranı hesaplamaları Python FastAPI üzerinde tamsayı minor-unit (kuruş/sent) ve Decimal aritmetiği ile sıfır yuvarlama hatasıyla yapılır.",
+    icon: Wallet,
+  },
+  {
+    title: "7 Ajanlı LangGraph Analiz Hattı",
+    status: "Aktif",
+    ready: true,
+    description:
+      "Extraction, Categorization, Analysis, Risk & Anomaly, Savings Coach, Critic ve Report ajanları Python arka ucunda PII maskeleme ve doğrulama katmanıyla çalışır.",
+    icon: Bot,
+  },
+  {
+    title: "CSV İçe Aktarma & Türkçe PDF Rapor",
+    status: "Aktif",
+    ready: true,
+    description:
+      "CP1254/UTF-8 Türkçe CSV dosyaları formül enjeksiyon korumasıyla önizlenir; aylık özetler UTF-8 Türkçe karakter destekli PDF raporu olarak indirilir.",
+    icon: FileText,
+  },
+  {
+    title: "İstemci Güvenlik & KVKK Sınırları",
+    status: "Aktif Koruma",
+    ready: true,
+    description:
+      "LLM API anahtarları ve gizli sunucu anahtarları ön yüze taşınmaz; tarayıcı doğrudan LLM sağlayıcılarını çağırmaz, tüm istekler sunucu BFF proxy üzerinden geçer.",
+    icon: Lock,
   },
 ] as const;
 
@@ -124,7 +124,7 @@ export default function HomePage() {
 
           <nav aria-label="Ana gezinme" className="flex items-center gap-2">
             <span className="hidden items-center rounded-full border border-accent/25 bg-accent/10 px-2.5 py-1 text-xs font-medium text-accent md:inline-flex">
-              Faz 2 · Auth &amp; RLS
+              v1.0 · Canlı Platform
             </span>
             <Link
               href="/giris"
@@ -140,6 +140,7 @@ export default function HomePage() {
             </Link>
             <Link
               href="/dashboard"
+              prefetch={false}
               className={cn(
                 buttonVariants({ variant: "outline", size: "sm" }),
                 "hidden font-medium sm:inline-flex",
@@ -167,7 +168,7 @@ export default function HomePage() {
                 id="hero-heading"
                 className="text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl"
               >
-                Deterministik Finans ve Çok Ajanlı Analiz için Güvenli Temel
+                Deterministik Finans ve Çok Ajanlı Kişisel Finans Platformu
               </h1>
 
               <p className="text-base leading-relaxed text-slate-300 sm:text-lg">
@@ -199,6 +200,7 @@ export default function HomePage() {
 
                 <Link
                   href="/dashboard"
+                  prefetch={false}
                   className={cn(
                     buttonVariants({ variant: "ghost", size: "lg" }),
                     "font-semibold text-sky-200 hover:bg-slate-800 hover:text-white",
@@ -290,11 +292,11 @@ export default function HomePage() {
                 id="readiness-heading"
                 className="text-2xl font-bold tracking-tight text-foreground"
               >
-                Faz 1 Hazırlık Durumu
+                Aktif Platform Modülleri
               </h2>
               <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                Bu ekran yalnızca temel ön yüz kurulumunu doğrular; gerçek veya hesaplanmış finansal
-                toplam gösterilmez.
+                Tüm çekirdek modüller canlı olarak çalışmakta; finansal toplam ve oranlar giriş
+                yaptıktan sonra sunucu tarafında deterministik olarak hesaplanmaktadır.
               </p>
             </div>
 
@@ -369,9 +371,9 @@ export default function HomePage() {
                     numarası veya kişisel finansal belgeler yüklemeyin.
                   </li>
                   <li>
-                    <strong>İnsan onayı ve şeffaflık:</strong> İlerleyen fazlarda yapay zekâ
-                    tarafından üretilen her içerik açıkça etiketlenecek; veri kaydetme, içe aktarma
-                    ve silme işlemleri açık kullanıcı onayı gerektirecektir.
+                    <strong>İnsan onayı ve şeffaflık:</strong> Yapay zekâ tarafından üretilen her
+                    içerik açıkça etiketlenir; veri kaydetme, CSV içe aktarma ve silme işlemleri
+                    açık kullanıcı onayı gerektirir.
                   </li>
                 </ul>
               </div>
@@ -383,7 +385,7 @@ export default function HomePage() {
       <footer className="border-t border-border bg-card">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-3 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <p>
-            AI Finance Agent · Faz 1 Ön Yüz Temeli · v0.1.0 · Yalnızca eğitim ve sentetik veri
+            AI Finance Agent · v1.0 · 0 TL Ücretsiz Eğitim Platformu · Yalnızca sentetik veri
             kullanımı
           </p>
           <a

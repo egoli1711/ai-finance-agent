@@ -11,7 +11,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "AI Finance Agent — Kişisel Finans ve Harcama Yönetimi",
   description:
-    "0 TL / ücretsiz eğitim mimarisiyle çok ajanlı, deterministik finans hesaplamalı kişisel finans yönetim platformu (Faz 1 temel kurulum).",
+    "0 TL / ücretsiz eğitim mimarisiyle çok ajanlı, deterministik finans hesaplamalı kişisel finans ve harcama yönetim platformu.",
 };
 
 export default function RootLayout({
